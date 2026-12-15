@@ -1,0 +1,15 @@
+name: Test Mail API
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send test email
+        env:
+          MAIL_API_TOKEN: ${{ secrets.MAIL_API_TOKEN }}
+        run: |
+          test -n "$MAIL_API_TOKEN" || exit 1
+          curl --silent --show-error --fail --max-time 30 --output /dev/null --write-out 'HTTP %{http_code}\n' -X POST 'https://progressegpt.fr/api/mail/send' -H "Authorization: Bearer $MAIL_API_TOKEN" -H 'Content-Type: application/json' --data '{"subject":"Test GitHub Actions","body":"<p>Test API Mail depuis GitHub Actions</p>","isHtml":true}'
